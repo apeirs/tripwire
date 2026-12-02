@@ -29,10 +29,10 @@ mainnet since 2026-11-08 with every trip on record ([threat model](#threat-model
 
 | | |
 |---|---|
-| **Live on Reactive mainnet** | Since 2026-11-08 09:06 UTC ([deploy tx](https://reactscan.net/tx/0x84fe6bacbf3a867eba99212c0725924f4a7bdd3614dd02cdc744b7b7d3952b31)), guarding **Base and Unichain**. First full loop 09:10 UTC. Still armed on 2026-11-12: HOT's approvals in place on both chains, reserves funded, no callback debt. |
+| **Live on Reactive mainnet** | Since 2026-11-08 09:06 UTC ([deploy tx](https://reactscan.net/tx/0x84fe6bacbf3a867eba99212c0725924f4a7bdd3614dd02cdc744b7b7d3952b31)), guarding **Base and Unichain**. First full loop 09:10 UTC. Still armed 25 days later: a fresh test on 2026-12-02 22:24 UTC (trip #17, a phishing approval on Base) was swept on both chains 2 s after the origin block (origin [`0x12321e6d…`](https://basescan.org/tx/0x12321e6db562ec86fbf893f796938be8e9cf1c067b8156824de50cd82019a2d4) · Reactive [`0x51f1dd6a…`](https://reactscan.net/tx/0x51f1dd6ae92ff252ee8a9abfd7abe130b6f42d8aaf36cabf98007737e8ddbdf6) · sweeps [`0xa9f9da78…`](https://basescan.org/tx/0xa9f9da7831b51379a4ee11710d2ea55b4d2d61da967221326d672b1076e08f0d) / [`0xcc736cb3…`](https://uniscan.xyz/tx/0xcc736cb3426e25b2734c0a8eca6867a064d4e16005a16f902c5a47dea8643d02)). Reserves funded, no callback debt. |
 | **Contracts** | TripwireReactive [`0x1898…819a`](https://reactscan.net/address/0x1898A6001b4EBBE27d139195F136Dd185DCC819a) (Reactive 1597) · Guardian [`0x5adA…2F7e`](https://basescan.org/address/0x5adA1ee3C19C074BF10d560d0F1b9A94Dcf02F7e) (Base) · Guardian [`0x472E…D9E1`](https://uniscan.xyz/address/0x472EAcb4C6710e1dDa165D30a6d3BA745207D9E1) (Unichain) · [all addresses](#deployed-reactive-mainnet--base--unichain) |
 | **Source-verified** | All 13 deployed contracts are an exact match on Sourcify (verified 2026-11-11): TripwireReactive [Reactive](https://repo.sourcify.dev/1597/0x1898A6001b4EBBE27d139195F136Dd185DCC819a) · Guardian [Base](https://repo.sourcify.dev/8453/0x5adA1ee3C19C074BF10d560d0F1b9A94Dcf02F7e) / [Unichain](https://repo.sourcify.dev/130/0x472EAcb4C6710e1dDa165D30a6d3BA745207D9E1) · Intent [Base](https://repo.sourcify.dev/8453/0xBb31114B025C84D2348Eb50E9e748f368060eBE4) / [Unichain](https://repo.sourcify.dev/130/0xBb31114B025C84D2348Eb50E9e748f368060eBE4) · PanicButton [Base](https://repo.sourcify.dev/8453/0x75f8b4fb7b11d8F496f6136354A56EAC540E1908) / [Unichain](https://repo.sourcify.dev/130/0x75f8b4fb7b11d8F496f6136354A56EAC540E1908) · demo tokens on both chains |
-| **On-chain record** | 16 trips, each swept on both chains (32 sweep callbacks); 5 scenarios with every tx hash in [Loops on-chain](#loops-on-chain): phishing approval, key sweeper, panic, pre-cleared payment, merged repeat |
+| **On-chain record** | 17 trips, each swept on both chains (34 sweep callbacks); 6 scenarios with every tx hash in [Loops on-chain](#loops-on-chain): phishing approval, key sweeper, panic, pre-cleared payment, merged repeat, the 12-02 re-check |
 | **Measured latency** | 12 live mainnet runs: origin block → last sweep block **≈2 s** (median and max, block timestamps). Wall clock, origin receipt → last sweep seen: median 0.8 s from Base, 1.7 s from Unichain. [Table](#latency-origin-block--sweep-included), [every run's tx hashes](docs/latency.csv) |
 | **Demo video** | [2:08, recorded live on mainnet (trip #16)](https://github.com/apeirs/tripwire/releases/download/v1.0/tripwire-demo.mp4) |
 | **Live monitor** | [apeirs.github.io/tripwire](https://apeirs.github.io/tripwire/) (mirror: [apeir.dk/online/tripwire](https://apeir.dk/online/tripwire/)): every trip so far, sweeps, balances and reserves, read in your browser from public RPCs ([source](demo/), deployed by [`pages.yml`](.github/workflows/pages.yml)); [`?mock=1`](https://apeirs.github.io/tripwire/?mock=1) replays a recorded trip |
@@ -43,11 +43,11 @@ mainnet since 2026-11-08 with every trip on record ([threat model](#threat-model
 
 ```bash
 R=https://mainnet-rpc.rnk.dev/ T=0x1898A6001b4EBBE27d139195F136Dd185DCC819a
-cast call $T "trips()(uint256)" --rpc-url $R                                  # trips so far (16 on 2026-11-12)
+cast call $T "trips()(uint256)" --rpc-url $R                                  # trips so far (17 on 2026-12-02)
 cast call $T "HOT()(address)" --rpc-url $R; cast call $T "COLD()(address)" --rpc-url $R
-cast call 0x5adA1ee3C19C074BF10d560d0F1b9A94Dcf02F7e "handled(uint256)(bool)" 16 \
-  --rpc-url https://base-rpc.publicnode.com                                   # trip #16 swept on Base: true
-cast call 0x472EAcb4C6710e1dDa165D30a6d3BA745207D9E1 "handled(uint256)(bool)" 16 \
+cast call 0x5adA1ee3C19C074BF10d560d0F1b9A94Dcf02F7e "handled(uint256)(bool)" 17 \
+  --rpc-url https://base-rpc.publicnode.com                                   # trip #17 swept on Base: true
+cast call 0x472EAcb4C6710e1dDa165D30a6d3BA745207D9E1 "handled(uint256)(bool)" 17 \
   --rpc-url https://unichain-rpc.publicnode.com                               # and on Unichain: true
 ```
 
@@ -62,6 +62,10 @@ A drained wallet rarely loses everything in one transaction. Drainer kits pull t
 the victim signed, and key sweepers empty one chain, then the next. Between the first loss and the last there are
 seconds to minutes, and nobody is watching. Tripwire watches: it reacts to the first move it can't explain and puts
 everything else out of reach, on every chain at once.
+
+Why we built it: apeir is paid for security reviews and bounties into hot wallets on several chains, and a
+leaked key there would cost every chain, not one. Tripwire is the guard we wanted for those wallets: set once, no
+server to keep alive. The public deployment guards demo tokens so anyone can trip it and watch.
 
 ## How it works
 
@@ -470,9 +474,9 @@ Deployed 2026-11-08: TripwireReactive in Reactive block 8549849, 09:06:38 UTC
 
 ## Loops on-chain
 
-Five scenarios, one per row. With the 12 latency runs and the video's take, the contract has tripped 16 times
-(`trips()`), and each trip was swept on both chains (`Guardian.handled(tripId)` is true for 1 to 16 on Base and on
-Unichain).
+Six scenarios, one per row. With the 12 latency runs, the video's take and the 12-02 re-check, the contract has
+tripped 17 times (`trips()`), and each trip was swept on both chains (`Guardian.handled(tripId)` is true for 1 to 17
+on Base and on Unichain).
 
 | # | Scenario | Origin tx | Reactive tx | Callback txs (Base / Unichain) |
 |---|---|---|---|---|
@@ -481,6 +485,7 @@ Unichain).
 | 3 | Panic from the cosigner on Unichain (trip #3) | [`0x505a7e11…`](https://uniscan.xyz/tx/0x505a7e11b217f29b28db00d003bbc15f84ca19bc6b66a8eb20bb589d75ab2f7a) | [`0x61c0796b…`](https://reactscan.net/tx/0x61c0796bdbbd4dc1247c6b1f8bc7fda6952838287222fddd73b043dec0a6badb) | [`0x97ac25c1…`](https://basescan.org/tx/0x97ac25c17d40c7a23cf536ceb285f593ff29c38715ce665061390807d680de59) / [`0x8b3931bc…`](https://uniscan.xyz/tx/0x8b3931bcd275bab40917a8e786f5b3793e036bf5beab13476c4d861f9b10f71f) |
 | 4 | Pre-cleared payment on Base (no trip): cosigner intent [`0x5c80e3d4…`](https://basescan.org/tx/0x5c80e3d43c4f71a8e95a27a5db14fdb44eb791972d9f245e4a80740a4c9a32b2) → `IntentSet` [`0xc860bd4d…`](https://reactscan.net/tx/0xc860bd4de4df77e89c91c576fc50456b675494e67fbda359514d6dd2c26a5312), then HOT pays 25 TDTA | [`0x6471e99f…`](https://basescan.org/tx/0x6471e99f95b0baee9aeb4b70f1fa6bd5b72a5712f201722f791c2f9982f0d085) | [`0x196339de…`](https://reactscan.net/tx/0x196339de7acc6b7aabeb9d6dfc430e70147ff2d6d8471bb258fc138c2d3c945e) (`Intended`) | none |
 | 5 | Untrusted move inside trip #3's window on Base: merged, no new sweep | [`0x631c9160…`](https://basescan.org/tx/0x631c9160b10ac752e54b874bda633c3c09205cea9bfec540bcd88ed9f50086bb) | [`0xa23072d2…`](https://reactscan.net/tx/0xa23072d2c6416ad4d7895ecf9acc1693e463be243c23e2a7142a0958df4aed69) (`TripMerged`) | none |
+| 6 | Liveness re-check 25 days after deploy, nothing changed in between (trip #17, 2026-12-02 22:24 UTC): HOT approves the Drainer for unlimited TDTA on Base; both chains swept 2 s after the origin block (block timestamps) | [`0x12321e6d…`](https://basescan.org/tx/0x12321e6db562ec86fbf893f796938be8e9cf1c067b8156824de50cd82019a2d4) | [`0x51f1dd6a…`](https://reactscan.net/tx/0x51f1dd6ae92ff252ee8a9abfd7abe130b6f42d8aaf36cabf98007737e8ddbdf6) | [`0xa9f9da78…`](https://basescan.org/tx/0xa9f9da7831b51379a4ee11710d2ea55b4d2d61da967221326d672b1076e08f0d) / [`0xcc736cb3…`](https://uniscan.xyz/tx/0xcc736cb3426e25b2734c0a8eca6867a064d4e16005a16f902c5a47dea8643d02) |
 
 Explorer links: `https://reactscan.net/tx/<hash>`, `https://basescan.org/tx/<hash>`, `https://uniscan.xyz/tx/<hash>`
 (addresses: `/address/<addr>`).
