@@ -2,8 +2,8 @@ name: pages
 
 # Publishes the live monitor (demo/) to GitHub Pages, pointed at the Reactive mainnet deployment:
 # config.mainnet.json is served as config.json, so the bare URL reads mainnet; ?mock=1 (recorded replay) still works.
-# The arm page (demo/arm/) signs real transactions from a wallet, so it stays a local page (README: Arming it).
-# The page only reads public RPCs from the visitor's browser; nothing here holds a key.
+# The arm page (demo/arm/) is published at /arm/ on the same config: it reads public RPCs and only asks the visitor's
+# own wallet to sign, showing every transaction first. Nothing here holds a key.
 on:
   push:
     branches: [main]
@@ -32,6 +32,8 @@ jobs:
           mkdir -p _site
           cp demo/index.html demo/app.js demo/core.js demo/fixture.json demo/config.mainnet.json _site/
           cp demo/config.mainnet.json _site/config.json
+          mkdir -p _site/arm
+          cp demo/arm/index.html demo/arm/arm.js demo/arm/contracts.js _site/arm/
           touch _site/.nojekyll
           ls -R _site
       - uses: actions/configure-pages@v6

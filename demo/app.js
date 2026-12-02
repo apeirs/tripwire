@@ -453,7 +453,7 @@
     }
     $("header").innerHTML = `
       <div class="brand"><span class="logo">⟟</span> Tripwire <span class="sub">cross-chain drain guard · monitor</span></div>
-      <div class="hdr-right"><span class="pill ${mock ? "pill-mock" : "pill-live"}">${mock ? "SIMULATED REPLAY" : "LIVE"}</span> ${right}</div>`;
+      <div class="hdr-right"><span class="pill ${mock ? "pill-mock" : "pill-live"}">${mock ? "SIMULATED REPLAY" : "LIVE"}</span> ${right}${mock ? "" : ` <a class="hdr-btn" href="arm/${esc(location.search)}" title="Set up, arm and manage a guard from your wallet">Set up your own</a>`}</div>`;
     $("banner").innerHTML = mock && S.fixture ? `<div class="banner"><b>Simulated data.</b> ${esc(S.fixture.note)}</div>` : "";
     if (right.includes("replay-again")) $("replay-again").onclick = () => startReplay();
   }

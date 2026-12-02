@@ -116,11 +116,13 @@ async function loadConfig() {
   S.rid = Number(cfg.reactiveChainId || cfg.lasnaChainId || Object.keys(S.nets).map(Number).find((i) => REACTIVE_IDS.includes(i)));
   if (!S.nets[S.rid]) throw new Error(`${CFG_FILE} has no Reactive Network entry`);
   S.mainnet = S.rid === 1597;
-  // Offer the other network set only if its config exists.
+  // Offer the other network set only if its config exists and is a different network (the hosted copy serves the
+  // mainnet config as config.json too).
   if (NET) {
     const other = NET === "mainnet" ? "testnet" : "mainnet";
-    const ok = await fetch("../" + NET_FILES[other], { method: "HEAD", cache: "no-store" }).then((x) => x.ok).catch(() => false);
-    if (ok) S.otherNets = [[other, other === "mainnet" ? "Mainnet" : "Testnet"]];
+    const o = await fetch("../" + NET_FILES[other], { cache: "no-store" }).then((x) => (x.ok ? x.json() : null)).catch(() => null);
+    const oid = o && Number(o.reactiveChainId || o.lasnaChainId);
+    if (o && oid !== S.rid) S.otherNets = [[other, other === "mainnet" ? "Mainnet" : "Testnet"]];
   }
   // Which guard: ?tripwire= > the one this browser set up or opened last > the config's.
   const fromUrl = Q.get("tripwire");

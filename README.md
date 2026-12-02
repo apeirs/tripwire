@@ -36,6 +36,7 @@ mainnet since 2026-11-08 with every trip on record ([threat model](#threat-model
 | **Measured latency** | 12 live mainnet runs: origin block → last sweep block **≈2 s** (median and max, block timestamps). Wall clock, origin receipt → last sweep seen: median 0.8 s from Base, 1.7 s from Unichain. [Table](#latency-origin-block--sweep-included), [every run's tx hashes](docs/latency.csv) |
 | **Demo video** | [2:08, recorded live on mainnet (trip #16)](https://github.com/apeirs/tripwire/releases/download/v1.0/tripwire-demo.mp4) |
 | **Live monitor** | [apeirs.github.io/tripwire](https://apeirs.github.io/tripwire/) (mirror: [apeir.dk/online/tripwire](https://apeir.dk/online/tripwire/)): every trip so far, sweeps, balances and reserves, read in your browser from public RPCs ([source](demo/), deployed by [`pages.yml`](.github/workflows/pages.yml)); [`?mock=1`](https://apeirs.github.io/tripwire/?mock=1) replays a recorded trip |
+| **Set up your own** | No terminal needed: [apeirs.github.io/tripwire/arm](https://apeirs.github.io/tripwire/arm/) deploys and arms a guard for your wallets from the browser, listing every transaction in plain words before you sign ([how](#arming-it-from-a-browser-the-arm-page)); it opens the live guard read-only without a wallet |
 | **Tests** | [CI on every push](https://github.com/apeirs/tripwire/actions/workflows/test.yml) (`forge fmt --check`, build, tests, 176 offline checks of the monitor's decoders). `forge test`: 69 pass (51 unit and scenario, 12 fuzz at 512 runs, 6 invariants). 5 more fork tests sweep Circle's real USDC on forks of Base, Unichain and three Sepolias (all 5 pass; [how](#safety-properties-and-the-tests-that-hold-them)) |
 | **Built** | First commit 2026-11-07 23:50 UTC, during the buildathon; public since 2026-11-08 |
 
@@ -357,8 +358,8 @@ whether each Guardian is still approved, the reactive contract's REACT balance a
 
 **Hosted, reading the live mainnet deployment: <https://apeirs.github.io/tripwire/>**, published from this repo by
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push that touches `demo/` (the same files, with
-`config.mainnet.json` as its `config.json`; mirror at <https://apeir.dk/online/tripwire/>). The arm page signs real
-transactions, so it isn't hosted; run it locally as below.
+`config.mainnet.json` as its `config.json`; mirror at <https://apeir.dk/online/tripwire/>). The arm page is
+published next to it at <https://apeirs.github.io/tripwire/arm/> (below).
 
 On load the page also reads the deployment's history: TripwireReactive's own logs on Reactive since its deploy block
 (`fromBlock` in the config; when that would take more than 40 `eth_getLogs` calls it bisects the `trips()` counter
@@ -394,6 +395,9 @@ node demo/tools/check.mjs   # signatures vs src/, topics and selectors vs cast, 
 [`demo/STORYBOARD.md`](demo/STORYBOARD.md) is the shot list for the demo video.
 
 ### Arming it from a browser: the arm page
+
+**Hosted: <https://apeirs.github.io/tripwire/arm/>** (Reactive mainnet + Base + Unichain). Without a wallet it opens
+the live guard read-only: what is armed on each chain, reserves, debt and every trip. With one, it sets up your own.
 
 [`demo/arm/`](demo/arm/) does the Deploy steps above without a terminal. Connect a wallet and either open an
 existing guard (its TripwireReactive address) or **set up a new one**: enter HOT, COLD and the cosigner, tick the

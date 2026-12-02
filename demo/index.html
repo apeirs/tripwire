@@ -27,6 +27,8 @@
   .brand .logo { color: var(--bad); }
   .brand .sub { font-size: 14px; font-weight: 400; color: var(--muted); margin-left: 6px; }
   .hdr-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; }
+  .hdr-btn { font-family: inherit; color: var(--text); background: var(--panel2); border: 1px solid var(--border); border-radius: 6px; padding: 3px 10px; transition: border-color .15s, color .15s; }
+  .hdr-btn:hover { text-decoration: none; border-color: var(--info); color: var(--info); }
   main { max-width: 1240px; margin: 0 auto; padding: 16px 24px 48px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
   html, body { overflow-x: clip; } /* clip, not hidden: hidden makes body a scroll container and breaks the sticky header */
   .banner { max-width: 1240px; margin: 12px auto 0; padding: 10px 24px; color: var(--warn); font-size: 13px; }
